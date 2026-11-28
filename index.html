@@ -106,6 +106,16 @@ canvas{display:block;width:100%;border-radius:18px;border:1px solid var(--line);
 @keyframes drift{to{transform:translate(5vw,4vh) scale(1.12)}}
 .focusScene .fclock{text-align:center;font-size:clamp(42px,10vw,76px);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.04em;margin:10px 0 18px}.focusScene .bar h2{color:#fff}.focusScene .btn{color:#f5f3ec;background:#ffffff16;border-color:#ffffff35}.focusScene .btn.gold{background:linear-gradient(135deg,#b78d37,#dfc470);color:#182238}.focusScene .note,.focusScene .sh{color:#e0e3e8}.focusScene input[type=number]{background:#172841;color:#fff;border-color:#ffffff35}.focusScene .ring{margin:10px auto}.focusScene .rf{stroke:#e4c775}.focusScene .rb{stroke:#ffffff30}.focusScene .rt span{color:#e0e3e8}
 @media(prefers-reduced-motion:reduce){.focusScene:before,.focusScene:after{animation:none}}
+.sessionView{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:space-between;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));background:var(--session-bg);color:var(--session-ink);transition:background .25s,color .25s}
+.sessionView[hidden]{display:none}.sessionView.on{display:flex}
+.sessionView[data-theme="blue"]{--session-bg:radial-gradient(ellipse at 85% 5%,#436985,#14243b 62%);--session-ink:#f7f4eb;--session-muted:#d5dce5;--session-ring:#e4c775;--session-button:#dfc879;--session-button-ink:#17243b}
+.sessionView[data-theme="light"]{--session-bg:radial-gradient(ellipse at 85% 5%,#fff,#f2eee3 66%);--session-ink:#202a3a;--session-muted:#667085;--session-ring:#b88d3c;--session-button:#b88d3c;--session-button-ink:#fff}
+.sessionView[data-theme="black"]{--session-bg:radial-gradient(ellipse at 85% 5%,#303030,#090909 67%);--session-ink:#f8f8f8;--session-muted:#c3c3c3;--session-ring:#d5d5d5;--session-button:#eeeeee;--session-button-ink:#141414}
+.sessionView[data-theme="brown"]{--session-bg:radial-gradient(ellipse at 85% 5%,#a57950,#422e22 68%);--session-ink:#fff8ec;--session-muted:#ead9c8;--session-ring:#edc78f;--session-button:#d7ae78;--session-button-ink:#35251a}
+.sessionTop{width:min(100%,800px);display:flex;align-items:center;justify-content:space-between;min-height:54px}.sessionClock{text-align:center;font-size:clamp(16px,3vw,23px);font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--session-muted)}
+.sessionCenter{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;width:100%;text-align:center}.sessionCaption{color:var(--session-muted);font-size:16px}.sessionCountdown{font-size:clamp(54px,15vw,108px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.03em;margin:16px 0 8px}.sessionProgress{width:min(74vw,390px);height:9px;border-radius:99px;background:color-mix(in srgb,var(--session-ink) 18%,transparent);overflow:hidden;margin:22px 0}.sessionProgress i{display:block;height:100%;width:100%;background:var(--session-ring);transition:width .5s linear}.sessionControls{display:flex;gap:10px;align-items:center;justify-content:center}.sessionView .btn{color:var(--session-ink);background:color-mix(in srgb,var(--session-ink) 9%,transparent);border-color:color-mix(in srgb,var(--session-ink) 22%,transparent)}.sessionView .btn.gold{background:var(--session-button);color:var(--session-button-ink);border-color:transparent}.sessionAudio{width:min(100%,600px);display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid color-mix(in srgb,var(--session-ink) 25%,transparent);border-radius:18px;background:color-mix(in srgb,var(--session-ink) 8%,transparent);color:var(--session-ink)}.sessionAudio span{flex:1;overflow-wrap:anywhere}.themeSwatch{width:34px;height:34px;border:3px solid var(--panel);border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px var(--line);padding:0}.themeSwatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ac)}
+.sessionControls .btn{font-size:14px;padding:8px 12px;border-radius:12px}
+.sessionView:before,.sessionView:after{content:"";position:absolute;z-index:0;width:52vw;height:52vw;border-radius:50%;filter:blur(40px);opacity:.16;pointer-events:none;animation:sessionDrift 20s ease-in-out infinite alternate}.sessionView:before{top:-20vw;right:-12vw;background:var(--session-ring)}.sessionView:after{bottom:-25vw;left:-12vw;background:#63b4a6;animation-delay:-10s}.sessionTop,.sessionCenter,.sessionAudio{position:relative;z-index:1}@keyframes sessionDrift{to{transform:translate(5vw,4vh) scale(1.1)}}@media(prefers-reduced-motion:reduce){.sessionView:before,.sessionView:after{animation:none}}
 
 input[type=number]{font:inherit;font-family:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:10px;width:84px}
 .sh{margin:20px 0 8px;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--mute);font-size:16px}
@@ -207,6 +217,11 @@ input[type=number]{font:inherit;font-family:inherit;background:var(--bg);color:v
 
 <div class="cal" id="cal"><div class="ct"><i data-ic="calc"></i><span data-i="calc"></span><button class="ib" id="calx" aria-label="close" style="width:34px;height:34px"><i data-ic="x" data-s="16"></i></button></div><div class="dsp"><small id="cexp"></small><b id="cout">0</b></div><div class="keys" id="ckeys"></div></div>
 <div class="pv" id="pv"><div class="tb" id="ptb"></div><div class="bd" id="pbd"></div></div>
+<div class="sessionView" id="focusSession" data-theme="blue" hidden aria-label="جلسة التركيز">
+  <div class="sessionTop"><button class="btn" id="sessionClose">رجوع</button><div class="sessionClock" id="sessionClock">--:--:--</div><span style="width:58px"></span></div>
+  <div class="sessionCenter"><div class="sessionCaption" id="sessionPhase">وقت المذاكرة</div><div class="sessionCountdown" id="sessionCountdown">00:25:00</div><div class="sessionProgress"><i id="sessionProgressBar"></i></div><div class="sessionControls"><button class="btn gold big" id="sessionToggle">إيقاف مؤقت</button><button class="btn" id="sessionReset">إعادة</button></div></div>
+  <div class="sessionAudio"><span id="sessionAudioName">أضف ملف القرآن إلى الدروس الصوتية</span><button class="btn" id="sessionAudioToggle">▶</button></div>
+</div>
 <div class="modal" id="modal" role="dialog" aria-modal="true">
   <div class="top"><b id="mtitle"></b><a class="btn" id="mopen" target="_blank" rel="noopener" data-i="open" style="text-decoration:none"></a><button class="btn" id="mclose"></button></div>
   <div class="body" id="mbody"></div>
@@ -270,7 +285,7 @@ const TABS=[['home','home'],['lib','book'],['notes','note'],['audio','headphones
 let cur='home',drawReady=false;
 function buildNav(){$('#dock').innerHTML=TABS.map(([k,i])=>`<button role="tab" data-t="${k}" aria-selected="${k===cur}">${ic(i,22)}<span>${t(k)}</span></button>`).join('')}
 $('#dock').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
-function show(k){cur=k;S.s('tab',k);$$('section').forEach(s=>s.hidden=s.id!==k);buildNav();if(k==='draw'&&!drawReady){initCanvas();drawReady=true}render();if(k==='focus'){const aid=S.g('focusAudio','');if(aid&&items.some(x=>x.id===aid&&x.kind==='audio')&&sndOn!=='f:'+aid)playSound('f:'+aid)}scrollTo(0,0)}
+function show(k){cur=k;S.s('tab',k);$$('section').forEach(s=>s.hidden=s.id!==k);buildNav();if(k==='draw'&&!drawReady){initCanvas();drawReady=true}render();scrollTo(0,0)}
 function render(){urls.forEach(u=>{if(u!==curAudioUrl&&u!==modalUrl)URL.revokeObjectURL(u)});urls=urls.filter(u=>u===curAudioUrl||u===modalUrl);
   ({home:renderHome,lib:renderLib,notes:renderNotes,audio:renderAudio,draw:renderGallery,focus:renderFocus})[cur]()}
 
@@ -407,31 +422,39 @@ function playSound(id){stopSound();
   if(id==='ocean')mod(lg.gain,.1,.4,.6);if(id==='wind')mod(f.frequency,.07,250,600);
   stops.push(()=>{src.stop();mg&&mg.disconnect()});sndOn=id}
 function setVol(v){vol=v;S.s('vol',v);if(mg)mg.gain.value=v;if(mel)mel.volume=v}
-function renderFocus(){const snds=['rain','waterfall','ocean','wind','deep'],au=of('audio');
-  $('#focusBody').innerHTML=`<div class="focusScene"><div class="fclock" id="fclock">--:--:--</div><div class="tools c">${[[25,5],[45,10],[15,3]].map(p=>`<button class="btn" data-pre="${p}" aria-pressed="${PRE[0]===p[0]&&PRE[1]===p[1]}">${p[0]} / ${p[1]}</button>`).join('')}</div>
-  <div class="tools c"><label>${t('studyMin')} <input type="number" id="wm" min="1" max="180" value="${PRE[0]}"></label><label>${t('restMin')} <input type="number" id="rmn" min="1" max="60" value="${PRE[1]}"></label></div>
+let focusTheme=S.g('focusTheme','blue');
+const fmtClock=(n,hours=false)=>{n=Math.max(0,Math.floor(n));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return(hours||h>0)?String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'):String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+function renderFocus(){const snds=['rain','waterfall','ocean','wind','deep'],au=of('audio'),sh=Math.floor(PRE[0]/60),sm=PRE[0]%60,themes=[['light','#f8f6ef','فاتح'],['black','#171717','أسود'],['brown','#815833','بني'],['blue','#243c57','أزرق']];
+  $('#focusBody').innerHTML=`<div class="tools c">${[[25,5],[45,10],[15,3]].map(p=>`<button class="btn" data-pre="${p}" aria-pressed="${PRE[0]===p[0]&&PRE[1]===p[1]}">${p[0]} / ${p[1]}</button>`).join('')}</div>
+  <div class="tools c"><label>ساعات المذاكرة <input type="number" id="shours" min="0" max="24" value="${sh}"></label><label>دقائق المذاكرة <input type="number" id="smins" min="0" max="59" value="${sm}"></label><label>${t('restMin')} <input type="number" id="rmn" min="1" max="60" value="${PRE[1]}"></label></div>
   <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="rb"/><circle cx="60" cy="60" r="54" class="rf" id="rf"/></svg><div class="rt"><b id="tt"></b><span id="tm"></span></div></div>
   <div class="tools c"><button class="btn gold big" id="go"></button><button class="btn" id="rs">${t('reset')}</button></div>
-  <p class="note" style="text-align:center">${t('sessions')}: <b id="sc"></b></p>
-  <div class="sh">${ic('vol',18)}<span>${t('sounds')}</span></div>
-  <div class="tools c">${snds.map(k=>`<button class="btn" data-snd="${k}" aria-pressed="${sndOn===k}">${t(k)}</button>`).join('')}</div>
-  <div class="sh"><span>${t('mine')}</span></div>
-  <div class="sh">▶ <span>اختار ملف القرآن من صوتياتك لتشغيله في الخلفية</span></div>
-  <div class="tools c">${au.map(x=>`<button class="btn" data-snd="f:${x.id}" aria-pressed="${sndOn==='f:'+x.id}">${ic('headphones',16)}<span>${esc(x.name)}</span></button>`).join('')}<button class="btn" id="sadd">${ic('plus',16)}<span>${t('addAudio')}</span></button></div>
-  <div class="tools c"><label>${t('vol')} <input type="range" id="vol" min="0" max="1" step=".05" value="${vol}"></label><button class="btn del" id="sstop">${t('stop')}</button></div></div>`;updF();updClock()}
-function updClock(){const el=$('#fclock');if(el)el.textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+  <div class="tools c"><button class="btn gold" id="sessionStart">ابدأ جلسة التركيز</button></div><p class="note" style="text-align:center">${t('sessions')}: <b id="sc"></b></p>
+  <div class="sh">سمة شاشة الجلسة</div><div class="tools c">${themes.map(([k,c,n])=>`<button class="themeSwatch" data-theme="${k}" aria-label="${n}" title="${n}" aria-pressed="${focusTheme===k}" style="background:${c}"></button>`).join('')}</div>
+  <div class="sh">${ic('vol',18)}<span>${t('sounds')}</span></div><div class="tools c">${snds.map(k=>`<button class="btn" data-snd="${k}" aria-pressed="${sndOn===k}">${t(k)}</button>`).join('')}</div>
+  <div class="sh">ملفاتك الصوتية / القرآن</div><div class="tools c">${au.map(x=>`<button class="btn" data-snd="f:${x.id}" aria-pressed="${sndOn==='f:'+x.id}">${ic('headphones',16)}<span>${esc(x.name)}</span></button>`).join('')}<button class="btn" id="sadd">${ic('plus',16)}<span>${t('addAudio')}</span></button></div>
+  <div class="tools c"><label>${t('vol')} <input type="range" id="vol" min="0" max="1" step=".05" value="${vol}"></label><button class="btn del" id="sstop">${t('stop')}</button></div>`;updF();$('#focusSession').dataset.theme=focusTheme;updateSessionAudio()}
+function updClock(){const el=$('#sessionClock');if(el)el.textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
 setInterval(updClock,1000);
-function updF(){if(!$('#tt'))return;const m=Math.floor(left/60),s=left%60;$('#tt').textContent=m+':'+String(s).padStart(2,'0');$('#tm').textContent=t(md==='w'?'study':'rest');$('#rf').style.strokeDashoffset=339.3*(1-left/tot());$('#go').innerHTML=(iv?'':ic('play',16))+'<span>'+t(iv?'pause':'start')+'</span>';$('#sc').textContent=S.g('s_'+today(),0)}
-function tick(){left=Math.max(0,Math.round((endAt-Date.now())/1000));if(!left){clearInterval(iv);iv=null;beep();if(md==='w')S.s('s_'+today(),+S.g('s_'+today(),0)+1);md=md==='w'?'r':'w';left=tot()}updF()}
+function updateSessionAudio(){const el=$('#sessionAudioName'),btn=$('#sessionAudioToggle');if(!el||!btn)return;el.textContent=mel?(items.find(x=>x.id===S.g('focusAudio',''))?.name||'القرآن يعمل في الخلفية'):'اختار ملف القرآن من صوتياتك قبل بدء الجلسة';btn.textContent=mel&&!mel.paused?'Ⅱ':'▶'}
+function updF(){const m=Math.floor(left/60),s=left%60;if($('#tt')){$('#tt').textContent=fmtClock(left);$('#tm').textContent=t(md==='w'?'study':'rest');$('#rf').style.strokeDashoffset=339.3*(1-left/tot());$('#go').innerHTML=(iv?'':ic('play',16))+'<span>'+t(iv?'pause':'start')+'</span>';$('#sc').textContent=S.g('s_'+today(),0)}
+  const timer=$('#sessionCountdown'),phase=$('#sessionPhase'),bar=$('#sessionProgressBar');if(timer)timer.textContent=fmtClock(left,true);if(phase)phase.textContent=t(md==='w'?'study':'rest');if(bar)bar.style.width=(tot()?100*left/tot():0)+'%';const toggle=$('#sessionToggle');if(toggle)toggle.textContent=iv?'إيقاف مؤقت':'متابعة';updateSessionAudio()}
+function tick(){left=Math.max(0,Math.round((endAt-Date.now())/1000));if(!left){clearInterval(iv);iv=null;beep();if(md==='w')S.s('s_'+today(),+S.g('s_'+today(),0)+1);md=md==='w'?'r':'w';left=tot();if($('#focusSession').classList.contains('on')&&!iv){endAt=Date.now()+left*1000;iv=setInterval(tick,500)}}updF()}
 $('#focusBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pre){PRE=b.dataset.pre.split(',').map(Number);clearInterval(iv);iv=null;md='w';left=tot();renderFocus()}
+  else if(b.dataset.theme){focusTheme=b.dataset.theme;S.s('focusTheme',focusTheme);$('#focusSession').dataset.theme=focusTheme;renderFocus()}
+  else if(b.id==='sessionStart'){const cap=(v,min,max)=>Math.max(min,Math.min(max,Math.round(+v)||0)),h=cap($('#shours').value,0,24),m=cap($('#smins').value,0,59),r=cap($('#rmn').value,1,60);PRE=[Math.max(1,h*60+m),r];clearInterval(iv);md='w';left=tot();endAt=Date.now()+left*1000;iv=setInterval(tick,500);const view=$('#focusSession');view.dataset.theme=focusTheme;view.hidden=false;view.classList.add('on');const tracks=of('audio'),saved=S.g('focusAudio',''),track=tracks.find(a=>a.id===saved)||tracks[0];if(track){S.s('focusAudio',track.id);if(sndOn!=='f:'+track.id)playSound('f:'+track.id)}updF();updClock()}
   else if(b.id==='go'){if(iv){clearInterval(iv);iv=null}else{endAt=Date.now()+left*1000;iv=setInterval(tick,500)}updF()}
   else if(b.id==='rs'){clearInterval(iv);iv=null;md='w';left=tot();updF()}
   else if(b.dataset.snd){if(sndOn===b.dataset.snd)stopSound();else{playSound(b.dataset.snd);if(b.dataset.snd.startsWith('f:'))S.s('focusAudio',b.dataset.snd.slice(2))}renderFocus()}
   else if(b.id==='sstop'){stopSound();renderFocus()}
   else if(b.id==='sadd')$('#audioIn').click()};
 $('#focusBody').oninput=e=>{if(e.target.id==='vol')setVol(+e.target.value)};
-$('#focusBody').onchange=e=>{if(e.target.id==='wm'||e.target.id==='rmn'){const c=(v,m)=>Math.min(m,Math.max(1,Math.round(+v)||1));PRE=[c($('#wm').value,180),c($('#rmn').value,60)];if(!iv){md='w';left=tot()}updF()}};
+$('#focusBody').onchange=e=>{if(['shours','smins','rmn'].includes(e.target.id)){const c=(v,min,max)=>Math.max(min,Math.min(max,Math.round(+v)||0)),h=c($('#shours').value,0,24),m=c($('#smins').value,0,59);PRE=[Math.max(1,h*60+m),c($('#rmn').value,1,60)];if(!iv){md='w';left=tot()}updF()}};
+$('#sessionClose').onclick=()=>{$('#focusSession').classList.remove('on');$('#focusSession').hidden=true};
+$('#sessionToggle').onclick=()=>{if(iv){clearInterval(iv);iv=null}else{endAt=Date.now()+left*1000;iv=setInterval(tick,500)}updF()};
+$('#sessionReset').onclick=()=>{clearInterval(iv);iv=null;md='w';left=tot();updF()};
+$('#sessionAudioToggle').onclick=()=>{if(mel){if(mel.paused)mel.play().catch(()=>{});else mel.pause()}else{const track=of('audio').find(a=>a.id===S.g('focusAudio',''))||of('audio')[0];if(track){S.s('focusAudio',track.id);playSound('f:'+track.id)}}updateSessionAudio()};
 
 /* الآلة الحاسبة: بتتحرك من شريط عنوانها */
 const calEl=$('#cal');let ce='';
