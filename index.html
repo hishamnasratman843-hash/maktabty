@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14213a">
 <title>مكتبتي</title>
 <link rel="icon" id="fav">
 <link rel="apple-touch-icon" id="ati">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--aL:#a8802a;--aD:#d8b45a;--bg:#f3eee2;--panel:#fffdf8;--ink:#14213a;--mute:#69728a;--line:#e1d9c5;--ac:var(--aL);--on:#fff;--dg:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html[data-a=emerald]{--aL:#1b7f5c;--aD:#4fd1a0}
@@ -98,11 +100,20 @@ canvas{display:block;width:100%;border-radius:18px;border:1px solid var(--line);
 .sheet h3{margin:8px 0 2px;font-size:15px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
 @media (prefers-reduced-motion:no-preference){.rf{transition:stroke-dashoffset 1s linear}}
+.focusScene{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100dvh - 150px);padding:18px 14px 120px;border-radius:28px;background:linear-gradient(145deg,#101e36,#223d5a 52%,#18283d);color:#f5f3ec}
+.focusScene:before,.focusScene:after{content:"";position:absolute;z-index:-1;width:52vw;height:52vw;border-radius:50%;filter:blur(5px);opacity:.3;animation:drift 18s ease-in-out infinite alternate}
+.focusScene:before{top:-12vw;right:-8vw;background:radial-gradient(circle,#d8b45a,transparent 68%)}.focusScene:after{bottom:-24vw;left:-8vw;background:radial-gradient(circle,#65b7ad,transparent 68%);animation-delay:-9s}
+@keyframes drift{to{transform:translate(5vw,4vh) scale(1.12)}}
+.focusScene .fclock{text-align:center;font-size:clamp(42px,10vw,76px);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.04em;margin:10px 0 18px}.focusScene .bar h2{color:#fff}.focusScene .btn{color:#f5f3ec;background:#ffffff16;border-color:#ffffff35}.focusScene .btn.gold{background:linear-gradient(135deg,#b78d37,#dfc470);color:#182238}.focusScene .note,.focusScene .sh{color:#e0e3e8}.focusScene input[type=number]{background:#172841;color:#fff;border-color:#ffffff35}.focusScene .ring{margin:10px auto}.focusScene .rf{stroke:#e4c775}.focusScene .rb{stroke:#ffffff30}.focusScene .rt span{color:#e0e3e8}
+@media(prefers-reduced-motion:reduce){.focusScene:before,.focusScene:after{animation:none}}
 
 input[type=number]{font:inherit;font-family:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:13px;padding:10px;width:84px}
 .sh{margin:20px 0 8px;display:flex;gap:8px;align-items:center;justify-content:center;color:var(--mute);font-size:16px}
 .dsel{padding:10px 12px;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-family:inherit}
-.stage{position:relative;border-radius:18px;border:1px solid var(--line);overflow:hidden;touch-action:none}
+.stage{position:relative;border-radius:18px;border:1px solid var(--line);overflow:hidden;touch-action:none;min-height:70vh;background:#fbf7ee}
+.sheetZoom{position:absolute;inset:0;transform-origin:0 0;touch-action:none}
+.stage #bg{position:absolute;inset:0;width:100%}
+.drawNav{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0}
 .stage canvas{border:0;border-radius:0;cursor:crosshair}
 .stage #bg{background:#fbf7ee}
 .stage #cv{position:absolute;inset:0;height:100%;background:none}
@@ -180,7 +191,8 @@ input[type=number]{font:inherit;font-family:inherit;background:var(--bg);color:v
 <section id="draw" hidden>
   <div class="bar"><h2 data-i="draw"></h2><select class="dsel" id="paperSel" aria-label="paper"></select></div>
   <div class="tools" id="dtools"></div>
-  <div class="stage" id="stage"><canvas id="bg"></canvas><canvas id="cv" aria-label="canvas"></canvas><div id="tools2"></div></div>
+  <div class="drawNav"><button class="btn" id="handDraw" aria-pressed="false">✋ <span data-i="hand"></span></button><button class="btn" id="zoomOut">−</button><button class="btn" id="zoomReset">100%</button><button class="btn" id="zoomIn">+</button></div>
+  <div class="stage" id="stage"><div class="sheetZoom" id="sheetZoom"><canvas id="bg"></canvas><canvas id="cv" aria-label="canvas"></canvas><div id="tools2"></div></div></div>
   <div class="pgn"><button class="btn" id="pp"></button><b id="pn"></b><button class="btn" id="np"></button><button class="btn gold" id="ap"><i data-ic="plus"></i><span data-i="addPage"></span></button></div>
   <div class="bar"><h2 style="font-size:19px" data-i="drawings"></h2></div>
   <div class="grid" id="dgrid"></div>
@@ -258,7 +270,7 @@ const TABS=[['home','home'],['lib','book'],['notes','note'],['audio','headphones
 let cur='home',drawReady=false;
 function buildNav(){$('#dock').innerHTML=TABS.map(([k,i])=>`<button role="tab" data-t="${k}" aria-selected="${k===cur}">${ic(i,22)}<span>${t(k)}</span></button>`).join('')}
 $('#dock').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)};
-function show(k){cur=k;S.s('tab',k);$$('section').forEach(s=>s.hidden=s.id!==k);buildNav();if(k==='draw'&&!drawReady){initCanvas();drawReady=true}render();scrollTo(0,0)}
+function show(k){cur=k;S.s('tab',k);$$('section').forEach(s=>s.hidden=s.id!==k);buildNav();if(k==='draw'&&!drawReady){initCanvas();drawReady=true}render();if(k==='focus'){const aid=S.g('focusAudio','');if(aid&&items.some(x=>x.id===aid&&x.kind==='audio')&&sndOn!=='f:'+aid)playSound('f:'+aid)}scrollTo(0,0)}
 function render(){urls.forEach(u=>{if(u!==curAudioUrl&&u!==modalUrl)URL.revokeObjectURL(u)});urls=urls.filter(u=>u===curAudioUrl||u===modalUrl);
   ({home:renderHome,lib:renderLib,notes:renderNotes,audio:renderAudio,draw:renderGallery,focus:renderFocus})[cur]()}
 
@@ -293,9 +305,10 @@ function renderNotes(){const q=($('#nq').value||'').toLowerCase(),all=of('note')
   if(!all.find(x=>x.id===noteId))noteId=all[0]?all[0].id:null;
   $('#nlist').innerHTML=n.length?n.map(x=>`<button class="nitem" data-id="${x.id}" aria-current="${x.id===noteId}">${esc(x.title||'...')}<small>${new Date(x.ts).toLocaleDateString(LOC[lang])}</small></button>`).join(''):`<div class="empty">${t('empty')}</div>`;
   const c=all.find(x=>x.id===noteId);
-  $('#editor').innerHTML=c?`<input type="text" id="nt" placeholder="${t('title')}" value="${esc(c.title)}" aria-label="${t('title')}"><textarea id="nb" dir="auto" aria-label="note">${esc(c.text)}</textarea><div><button class="btn del" id="nd">${ic('trash',16)}</button></div>`:'';
+  $('#editor').innerHTML=c?`<input type="text" id="nt" placeholder="${t('title')}" value="${esc(c.title)}" aria-label="${t('title')}"><textarea id="nb" dir="auto" aria-label="note">${esc(c.text)}</textarea><div class="tools"><button class="btn" id="notePdf">طباعة / حفظ PDF</button><button class="btn del" id="nd">${ic('trash',16)}</button></div>`:'';
   if(c){const sv=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{c.title=$('#nt').value;c.text=$('#nb').value;c.ts=Date.now();put(c)},400)};
-    $('#nt').oninput=sv;$('#nb').oninput=sv;$('#nd').onclick=e=>arm(e.currentTarget,async()=>{await rm(c.id);render()})}}
+    $('#nt').oninput=sv;$('#nb').oninput=sv;$('#notePdf').onclick=()=>printNote(c);$('#nd').onclick=e=>arm(e.currentTarget,async()=>{await rm(c.id);render()})}}
+function printNote(c){const title=$('#nt')?.value||c.title||'ملاحظة',body=$('#nb')?.value||c.text||'',w=window.open('','_blank');if(!w)return;w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:20mm}*{box-sizing:border-box}body{font:16px/2 Tahoma,"Noto Naskh Arabic",Arial,sans-serif;color:#172033;direction:rtl;text-align:right}h1{font-size:23px;border-bottom:2px solid #d7c18a;padding-bottom:10px;white-space:pre-wrap}article{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:2.1;font-size:16px}</style><h1>${esc(title)}</h1><article>${esc(body)}</article><script>addEventListener('load',()=>setTimeout(()=>print(),300))<\/script></html>`);w.document.close()}
 $('#nq').oninput=renderNotes;
 $('#nlist').onclick=e=>{const b=e.target.closest('.nitem');if(b){noteId=b.dataset.id;renderNotes()}};
 $('#newNote').onclick=async()=>{const x={id:uid(),kind:'note',title:'',text:'',ts:Date.now()};await put(x);noteId=x.id;$('#nq').value='';renderNotes();$('#nt').focus()};
@@ -324,7 +337,7 @@ function updPg(){$('#pn').textContent=t('page')+' '+(pi+1)+' / '+pages.length;$(
 function loadPage(){cx.clearRect(0,0,cv.width,cv.height);const k=pages[pi].ink;if(k){const im=new Image();im.onload=()=>cx.drawImage(im,0,0,cv.width,cv.height);im.src=k}paintBg();hist=[];updPg()}
 const savePage=()=>{pages[pi].ink=cv.toDataURL()};
 function go(n){savePage();pi=n;loadPage()}
-function initCanvas(){const st=$('#stage'),w=st.clientWidth||600,d=devicePixelRatio||1,h=Math.round(Math.min(innerHeight*.62,w*.75));[bg,cv].forEach(c=>{c.width=Math.round(w*d);c.height=Math.round(h*d)});bg.style.height=h+'px';st.style.height=h+'px';cx.lineCap=cx.lineJoin='round';loadPage()}
+function initCanvas(){const st=$('#stage'),z=$('#sheetZoom'),w=st.clientWidth||600,d=devicePixelRatio||1,h=Math.round(w*1.414);[bg,cv].forEach(c=>{c.width=Math.round(w*d);c.height=Math.round(h*d)});[bg,cv].forEach(c=>{c.style.width=w+'px';c.style.height=h+'px'});z.style.width=w+'px';z.style.height=h+'px';st.style.height=h+'px';cx.lineCap=cx.lineJoin='round';loadPage();applyDrawZoom()}
 function buildTools(){$('#dtools').innerHTML=COLORS.map((c,i)=>`<button class="sw" data-c="${c}" aria-label="color ${i+1}" aria-pressed="${!erase&&c===color}" style="background:${c}"></button>`).join('')
   +`<input type="range" id="sz" min="1" max="24" value="${size}" aria-label="size"><button class="btn" id="er" aria-pressed="${erase}">${t('erase')}</button><button class="btn" id="un">${t('undo')}</button><button class="btn del" id="cl">${t('clear')}</button><button class="btn" data-tl="ruler" aria-pressed="${!!tl.ruler}">${ic('ruler',16)}<span>${t('ruler')}</span></button><button class="btn" data-tl="prot" aria-pressed="${!!tl.prot}">${ic('prot',16)}<span>${t('prot')}</span></button><button class="btn gold" id="sv">${t('saveDraw')}</button>`;
   $('#paperSel').innerHTML=['blank','ruled','grid','dots'].map(k=>`<option value="${k}">${t(k)}</option>`).join('');
@@ -341,11 +354,22 @@ $('#dtools').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   else if(b.id==='sv')return saveNb();
   buildTools()};
 const snap=()=>{hist.push(cx.getImageData(0,0,cv.width,cv.height));if(hist.length>12)hist.shift()};
-const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+let drawZoom=1,drawX=0,drawY=0,handMode=false,drawPointers=new Map(),pinchStart=0,pinchZoom=1;
+function applyDrawZoom(){const z=$('#sheetZoom');if(z)z.style.transform=`translate(${drawX}px,${drawY}px) scale(${drawZoom})`;const b=$('#zoomReset');if(b)b.textContent=Math.round(drawZoom*100)+'%';const h=$('#handDraw');if(h)h.setAttribute('aria-pressed',String(handMode))}
+function setDrawZoom(v){drawZoom=Math.max(1,Math.min(3.5,v));applyDrawZoom()}
+const pos=e=>{const r=$('#stage').getBoundingClientRect(),x=(e.clientX-r.left-drawX)/drawZoom,y=(e.clientY-r.top-drawY)/drawZoom;return[x*cv.width/($('#stage').clientWidth||1),y*cv.height/($('#sheetZoom').clientHeight||1)]};
 function stroke(x,y){const k=cv.width/cv.getBoundingClientRect().width;cx.globalCompositeOperation=erase?'destination-out':'source-over';cx.strokeStyle=color;cx.lineWidth=(erase?size*3:size)*k;cx.lineTo(x,y);cx.stroke();cx.beginPath();cx.moveTo(x,y)}
-cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);snap();down=true;const[x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);stroke(x,y)};
+cv.onpointerdown=e=>{if(handMode)return;e.preventDefault();cv.setPointerCapture(e.pointerId);snap();down=true;const[x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);stroke(x,y)};
 cv.onpointermove=e=>{if(down){const[x,y]=pos(e);stroke(x,y)}};
 cv.onpointerup=cv.onpointercancel=()=>{down=false;cx.globalCompositeOperation='source-over'};
+$('#handDraw').onclick=()=>{handMode=!handMode;applyDrawZoom()};
+$('#zoomIn').onclick=()=>setDrawZoom(drawZoom+.2);$('#zoomOut').onclick=()=>setDrawZoom(drawZoom-.2);$('#zoomReset').onclick=()=>{drawX=drawY=0;setDrawZoom(1)};
+const drawStage=$('#stage');
+drawStage.addEventListener('pointerdown',e=>{if(!handMode)return;drawStage.setPointerCapture(e.pointerId);drawPointers.set(e.pointerId,[e.clientX,e.clientY])});
+drawStage.addEventListener('pointermove',e=>{if(!handMode||!drawPointers.has(e.pointerId))return;const old=drawPointers.get(e.pointerId),now=[e.clientX,e.clientY];drawPointers.set(e.pointerId,now);if(drawPointers.size===1){drawX+=now[0]-old[0];drawY+=now[1]-old[1];applyDrawZoom()}});
+for(const ev of ['pointerup','pointercancel'])drawStage.addEventListener(ev,e=>drawPointers.delete(e.pointerId));
+drawStage.addEventListener('touchstart',e=>{if(!handMode||e.touches.length<2)return;e.preventDefault();const a=e.touches[0],b=e.touches[1];pinchStart=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);pinchZoom=drawZoom},{passive:false});
+drawStage.addEventListener('touchmove',e=>{if(!handMode||e.touches.length<2)return;e.preventDefault();const a=e.touches[0],b=e.touches[1],dist=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinchStart)setDrawZoom(pinchZoom*dist/pinchStart)},{passive:false});
 async function saveNb(){savePage();const c=document.createElement('canvas'),w=260,h=Math.round(w*cv.height/cv.width);c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(bg,0,0,w,h);x.drawImage(cv,0,0,w,h);
   nbId=nbId||uid();await put({id:nbId,kind:'draw',pages:pages.map(p=>({...p})),thumb:c.toDataURL('image/jpeg',.7),ts:Date.now()});renderGallery()}
 function renderGallery(){const g=of('draw');
@@ -384,7 +408,7 @@ function playSound(id){stopSound();
   stops.push(()=>{src.stop();mg&&mg.disconnect()});sndOn=id}
 function setVol(v){vol=v;S.s('vol',v);if(mg)mg.gain.value=v;if(mel)mel.volume=v}
 function renderFocus(){const snds=['rain','waterfall','ocean','wind','deep'],au=of('audio');
-  $('#focusBody').innerHTML=`<div class="tools c">${[[25,5],[45,10],[15,3]].map(p=>`<button class="btn" data-pre="${p}" aria-pressed="${PRE[0]===p[0]&&PRE[1]===p[1]}">${p[0]} / ${p[1]}</button>`).join('')}</div>
+  $('#focusBody').innerHTML=`<div class="focusScene"><div class="fclock" id="fclock">--:--:--</div><div class="tools c">${[[25,5],[45,10],[15,3]].map(p=>`<button class="btn" data-pre="${p}" aria-pressed="${PRE[0]===p[0]&&PRE[1]===p[1]}">${p[0]} / ${p[1]}</button>`).join('')}</div>
   <div class="tools c"><label>${t('studyMin')} <input type="number" id="wm" min="1" max="180" value="${PRE[0]}"></label><label>${t('restMin')} <input type="number" id="rmn" min="1" max="60" value="${PRE[1]}"></label></div>
   <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="rb"/><circle cx="60" cy="60" r="54" class="rf" id="rf"/></svg><div class="rt"><b id="tt"></b><span id="tm"></span></div></div>
   <div class="tools c"><button class="btn gold big" id="go"></button><button class="btn" id="rs">${t('reset')}</button></div>
@@ -392,15 +416,18 @@ function renderFocus(){const snds=['rain','waterfall','ocean','wind','deep'],au=
   <div class="sh">${ic('vol',18)}<span>${t('sounds')}</span></div>
   <div class="tools c">${snds.map(k=>`<button class="btn" data-snd="${k}" aria-pressed="${sndOn===k}">${t(k)}</button>`).join('')}</div>
   <div class="sh"><span>${t('mine')}</span></div>
+  <div class="sh">▶ <span>اختار ملف القرآن من صوتياتك لتشغيله في الخلفية</span></div>
   <div class="tools c">${au.map(x=>`<button class="btn" data-snd="f:${x.id}" aria-pressed="${sndOn==='f:'+x.id}">${ic('headphones',16)}<span>${esc(x.name)}</span></button>`).join('')}<button class="btn" id="sadd">${ic('plus',16)}<span>${t('addAudio')}</span></button></div>
-  <div class="tools c"><label>${t('vol')} <input type="range" id="vol" min="0" max="1" step=".05" value="${vol}"></label><button class="btn del" id="sstop">${t('stop')}</button></div>`;updF()}
+  <div class="tools c"><label>${t('vol')} <input type="range" id="vol" min="0" max="1" step=".05" value="${vol}"></label><button class="btn del" id="sstop">${t('stop')}</button></div></div>`;updF();updClock()}
+function updClock(){const el=$('#fclock');if(el)el.textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+setInterval(updClock,1000);
 function updF(){if(!$('#tt'))return;const m=Math.floor(left/60),s=left%60;$('#tt').textContent=m+':'+String(s).padStart(2,'0');$('#tm').textContent=t(md==='w'?'study':'rest');$('#rf').style.strokeDashoffset=339.3*(1-left/tot());$('#go').innerHTML=(iv?'':ic('play',16))+'<span>'+t(iv?'pause':'start')+'</span>';$('#sc').textContent=S.g('s_'+today(),0)}
 function tick(){left=Math.max(0,Math.round((endAt-Date.now())/1000));if(!left){clearInterval(iv);iv=null;beep();if(md==='w')S.s('s_'+today(),+S.g('s_'+today(),0)+1);md=md==='w'?'r':'w';left=tot()}updF()}
 $('#focusBody').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pre){PRE=b.dataset.pre.split(',').map(Number);clearInterval(iv);iv=null;md='w';left=tot();renderFocus()}
   else if(b.id==='go'){if(iv){clearInterval(iv);iv=null}else{endAt=Date.now()+left*1000;iv=setInterval(tick,500)}updF()}
   else if(b.id==='rs'){clearInterval(iv);iv=null;md='w';left=tot();updF()}
-  else if(b.dataset.snd){sndOn===b.dataset.snd?stopSound():playSound(b.dataset.snd);renderFocus()}
+  else if(b.dataset.snd){if(sndOn===b.dataset.snd)stopSound();else{playSound(b.dataset.snd);if(b.dataset.snd.startsWith('f:'))S.s('focusAudio',b.dataset.snd.slice(2))}renderFocus()}
   else if(b.id==='sstop'){stopSound();renderFocus()}
   else if(b.id==='sadd')$('#audioIn').click()};
 $('#focusBody').oninput=e=>{if(e.target.id==='vol')setVol(+e.target.value)};
@@ -481,6 +508,7 @@ addEventListener('online',net);addEventListener('offline',net);
   const tb=S.g('tab','home');cur=TABS.some(x=>x[0]===tb)?tb:'home';
   $$('section').forEach(s=>s.hidden=s.id!==cur);if(cur==='draw'){initCanvas();drawReady=true}
   applyLang()})();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
